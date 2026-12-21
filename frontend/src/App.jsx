@@ -1,0 +1,186 @@
+import { useEffect, useState } from "react";
+import MapView from "./components/MapView.jsx";
+import Logo from "./components/Logo.jsx";
+import { buscarPorArea, buscarProximas } from "./api.js";
+
+const RAIOS = [500, 1000, 2000, 5000, 10000];
+const rotuloRaio = (m) => (m >= 1000 ? `${m / 1000} km` : `${m} m`);
+const ROTULOS = {
+  giria: "Gíria",
+  sotaque: "Sotaque",
+  palavra: "Palavra",
+  expressao: "Expressão",
+};
+
+export default function App() {
+  const [userPos, setUserPos] = useState(null);
+  const [geoStatus, setGeoStatus] = useState("buscando");
+  const [bounds, setBounds] = useState(null);
+  const [modo, setModo] = useState("area"); // "area" | "proximas"
+  const [raio, setRaio] = useState(2000);
+  const [termo, setTermo] = useState("");
+  const [termoDeb, setTermoDeb] = useState("");
+  const [itens, setItens] = useState([]);
+  const [selecionado, setSelecionado] = useState(null);
+  const [carregando, setCarregando] = useState(false);
+  const [erro, setErro] = useState("");
+
+  // Geolocalização do navegador
+  useEffect(() => {
+    if (!navigator.geolocation) {
+      setGeoStatus("indisponivel");
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (p) => {
+        setUserPos({ lat: p.coords.latitude, lng: p.coords.longitude });
+        setGeoStatus("ok");
+      },
+      () => setGeoStatus("negada"),
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  }, []);
+
+  // Espera o usuário parar de digitar
+  useEffect(() => {
+    const t = setTimeout(() => setTermoDeb(termo.trim()), 400);
+    return () => clearTimeout(t);
+  }, [termo]);
+
+  // Carrega os dados conforme o modo
+  useEffect(() => {
+    if (modo === "area" && !bounds) return;
+    if (modo === "proximas" && !userPos) return;
+
+    const ctrl = new AbortController();
+    const t = setTimeout(async () => {
+      setCarregando(true);
+      setErro("");
+      try {
+        const dados =
+          modo === "area"
+            ? await buscarPorArea(bounds, termoDeb, ctrl.signal)
+            : await buscarProximas(userPos, raio, ctrl.signal);
+        setItens(dados);
+      } catch (e) {
+        if (e.name !== "AbortError") setErro("Não foi possível carregar os dados.");
+      } finally {
+        if (!ctrl.signal.aborted) setCarregando(false);
+      }
+    }, 250);
+
+    return () => {
+      clearTimeout(t);
+      ctrl.abort();
+    };
+  }, [modo, bounds, termoDeb, raio, userPos]);
+
+  const visiveis =
+    modo === "proximas" && termoDeb
+      ? itens.filter((i) => i.termo.toLowerCase().includes(termoDeb.toLowerCase()))
+      : itens;
+
+  return (
+    <div className="app">
+      <aside className="painel">
+        <header className="marca">
+          <Logo size={46} />
+          <div>
+            <h1>Mapa de Falas</h1>
+            <p>Gírias, palavras e sotaques de cada canto do Brasil.</p>
+          </div>
+        </header>
+
+        <div className="abas">
+          <button
+            className={modo === "area" ? "ativa" : ""}
+            onClick={() => setModo("area")}
+          >
+            Na tela
+          </button>
+          <button
+            className={modo === "proximas" ? "ativa" : ""}
+            onClick={() => setModo("proximas")}
+            disabled={!userPos}
+            title={!userPos ? "Permita a localização para usar" : ""}
+          >
+            Perto de mim
+          </button>
+        </div>
+
+        {modo === "proximas" && (
+          <div className="raio">
+            <span>Raio:</span>
+            {RAIOS.map((r) => (
+              <button
+                key={r}
+                className={r === raio ? "chip ativo" : "chip"}
+                onClick={() => setRaio(r)}
+              >
+                {rotuloRaio(r)}
+              </button>
+            ))}
+          </div>
+        )}
+
+        <input
+          className="busca"
+          type="search"
+          placeholder="Buscar termo (ex.: oxente)"
+          value={termo}
+          onChange={(e) => setTermo(e.target.value)}
+        />
+
+        {geoStatus === "negada" && (
+          <p className="aviso">
+            Localização negada. Libere no navegador para usar “Perto de mim”.
+          </p>
+        )}
+        {erro && <p className="aviso erro">{erro}</p>}
+
+        <div className="contagem">
+          {carregando ? "Carregando…" : `${visiveis.length} expressão(ões)`}
+        </div>
+
+        <ul className="lista">
+          {visiveis.map((i) => (
+            <li
+              key={i.id}
+              className={selecionado?.id === i.id ? "item sel" : "item"}
+              onClick={() => setSelecionado(i)}
+            >
+              <div className="topo">
+                <strong>{i.termo}</strong>
+                <span className="tag">{ROTULOS[i.categoria] ?? i.categoria}</span>
+              </div>
+              <p>{i.significado}</p>
+              {i.estados?.length > 0 && (
+                <div className="estados">
+                  {i.estados.map((uf) => (
+                    <span key={uf}>{uf}</span>
+                  ))}
+                </div>
+              )}
+              {i.distancia_m != null && (
+                <small>a {(i.distancia_m / 1000).toFixed(2)} km</small>
+              )}
+            </li>
+          ))}
+          {!carregando && visiveis.length === 0 && (
+            <li className="vazio">Nada por aqui. Mova o mapa ou aumente o raio.</li>
+          )}
+        </ul>
+      </aside>
+
+      <MapView
+        userPos={userPos}
+        itens={visiveis}
+        selecionado={selecionado}
+        onSelect={setSelecionado}
+        onBoundsChange={setBounds}
+        modo={modo}
+        raio={raio}
+      />
+    </div>
+  );
+}

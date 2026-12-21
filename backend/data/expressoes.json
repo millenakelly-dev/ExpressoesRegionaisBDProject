@@ -1,0 +1,820 @@
+[
+  {
+    "termo": "égua",
+    "significado": "Interjeição típica do Norte, usada para expressar surpresa, espanto ou admiração.",
+    "exemplo_de_uso": "Égua, que calor está hoje!",
+    "categoria": "expressao",
+    "lng": -48.5,
+    "lat": -1.46,
+    "estados": [
+      "PA",
+      "AP",
+      "AM",
+      "MA"
+    ]
+  },
+  {
+    "termo": "pai d'égua",
+    "significado": "Expressão que significa ótimo, muito bom.",
+    "exemplo_de_uso": "Essa festa foi pai d'égua!",
+    "categoria": "expressao",
+    "lng": -51.07,
+    "lat": 0.03,
+    "estados": [
+      "PA",
+      "AP",
+      "AM"
+    ]
+  },
+  {
+    "termo": "pitiú",
+    "significado": "Cheiro forte de peixe ou de algo estragado; muito usado em Belém.",
+    "exemplo_de_uso": "Esse mercado está com um pitiú danado.",
+    "categoria": "palavra",
+    "lng": -48.48,
+    "lat": -1.45,
+    "estados": [
+      "PA"
+    ]
+  },
+  {
+    "termo": "chibé",
+    "significado": "Mistura de farinha de mandioca com água, refeição simples e refrescante comum na Amazônia.",
+    "exemplo_de_uso": "Na beira do rio, o almoço foi chibé com peixe.",
+    "categoria": "palavra",
+    "lng": -60.02,
+    "lat": -3.12,
+    "estados": [
+      "AM",
+      "PA",
+      "AC",
+      "AP",
+      "RR"
+    ]
+  },
+  {
+    "termo": "cunhantã",
+    "significado": "Menina ou moça; palavra de origem tupi usada na Amazônia.",
+    "exemplo_de_uso": "Aquela cunhantã é muito esperta.",
+    "categoria": "palavra",
+    "lng": -63.9,
+    "lat": -8.76,
+    "estados": [
+      "AM",
+      "PA",
+      "AC",
+      "AP",
+      "RO",
+      "RR"
+    ]
+  },
+  {
+    "termo": "oxente",
+    "significado": "Interjeição de surpresa ou espanto.",
+    "exemplo_de_uso": "Oxente, tu já chegou?",
+    "categoria": "expressao",
+    "lng": -37.8014,
+    "lat": -6.7701,
+    "estados": [
+      "MA",
+      "PI",
+      "CE",
+      "RN",
+      "PB",
+      "PE",
+      "AL",
+      "SE",
+      "BA"
+    ]
+  },
+  {
+    "termo": "arretado",
+    "significado": "Algo muito bom, impressionante ou feito com coragem. Em outros contextos, pode indicar irritação.",
+    "exemplo_de_uso": "Esse forró está arretado!",
+    "categoria": "giria",
+    "lng": -35.98,
+    "lat": -8.28,
+    "estados": [
+      "MA",
+      "PI",
+      "CE",
+      "RN",
+      "PB",
+      "PE",
+      "AL",
+      "SE",
+      "BA"
+    ]
+  },
+  {
+    "termo": "vixe",
+    "significado": "Interjeição de espanto, surpresa ou preocupação.",
+    "exemplo_de_uso": "Vixe, esqueci a chave!",
+    "categoria": "expressao",
+    "lng": -35.74,
+    "lat": -9.67,
+    "estados": [
+      "MA",
+      "PI",
+      "CE",
+      "RN",
+      "PB",
+      "PE",
+      "AL",
+      "SE",
+      "BA"
+    ]
+  },
+  {
+    "termo": "cabra da peste",
+    "significado": "Homem valente, corajoso ou esperto.",
+    "exemplo_de_uso": "Esse cabra da peste não tem medo de nada.",
+    "categoria": "expressao",
+    "lng": -35.88,
+    "lat": -7.22,
+    "estados": [
+      "MA",
+      "PI",
+      "CE",
+      "RN",
+      "PB",
+      "PE",
+      "AL",
+      "SE",
+      "BA"
+    ]
+  },
+  {
+    "termo": "visse",
+    "significado": "Interjeição usada para pedir confirmação, como não é? ou entendeu?.",
+    "exemplo_de_uso": "Foi assim que aconteceu, visse?",
+    "categoria": "expressao",
+    "lng": -34.88,
+    "lat": -8.05,
+    "estados": [
+      "PE",
+      "PB",
+      "RN",
+      "AL"
+    ]
+  },
+  {
+    "termo": "mainha",
+    "significado": "Jeito carinhoso de chamar a mãe.",
+    "exemplo_de_uso": "Mainha, a bênção!",
+    "categoria": "palavra",
+    "lng": -38.97,
+    "lat": -12.27,
+    "estados": [
+      "BA",
+      "SE",
+      "AL",
+      "PE"
+    ]
+  },
+  {
+    "termo": "oxe",
+    "significado": "Interjeição baiana de surpresa ou estranhamento.",
+    "exemplo_de_uso": "Oxe, e agora?",
+    "categoria": "expressao",
+    "lng": -38.5,
+    "lat": -12.97,
+    "estados": [
+      "BA",
+      "SE"
+    ]
+  },
+  {
+    "termo": "macho",
+    "significado": "Vocativo ou interjeição usado entre amigos no Ceará, parecido com cara.",
+    "exemplo_de_uso": "Macho, tu não vai acreditar!",
+    "categoria": "giria",
+    "lng": -38.52,
+    "lat": -3.73,
+    "estados": [
+      "CE",
+      "PI"
+    ]
+  },
+  {
+    "termo": "massa",
+    "significado": "Legal, muito bom.",
+    "exemplo_de_uso": "A festa está massa!",
+    "categoria": "giria",
+    "lng": -39.31,
+    "lat": -7.21,
+    "estados": [
+      "CE",
+      "BA",
+      "PE"
+    ]
+  },
+  {
+    "termo": "avexado",
+    "significado": "Apressado, agitado ou aflito.",
+    "exemplo_de_uso": "Calma, não precisa ficar avexado.",
+    "categoria": "palavra",
+    "lng": -34.86,
+    "lat": -7.12,
+    "estados": [
+      "PE",
+      "PB",
+      "RN",
+      "CE",
+      "AL"
+    ]
+  },
+  {
+    "termo": "tereré",
+    "significado": "Bebida de erva-mate servida gelada, tomada em roda de amigos.",
+    "exemplo_de_uso": "Bora tomar um tereré na calçada?",
+    "categoria": "palavra",
+    "lng": -54.62,
+    "lat": -20.44,
+    "estados": [
+      "MS",
+      "MT"
+    ]
+  },
+  {
+    "termo": "candango",
+    "significado": "Pessoa que ajudou a construir Brasília; também usado para o morador do Distrito Federal.",
+    "exemplo_de_uso": "Meu avô foi candango e ajudou a levantar Brasília.",
+    "categoria": "palavra",
+    "lng": -47.93,
+    "lat": -15.78,
+    "estados": [
+      "DF"
+    ]
+  },
+  {
+    "termo": "uai",
+    "significado": "Interjeição mineira que expressa surpresa, dúvida ou ênfase.",
+    "exemplo_de_uso": "Uai, cê não vem?",
+    "categoria": "expressao",
+    "lng": -43.94,
+    "lat": -19.92,
+    "estados": [
+      "MG",
+      "GO",
+      "DF",
+      "TO"
+    ]
+  },
+  {
+    "termo": "trem",
+    "significado": "No falar mineiro e goiano, designa qualquer coisa ou objeto.",
+    "exemplo_de_uso": "Passa aquele trem pra mim.",
+    "categoria": "palavra",
+    "lng": -49.25,
+    "lat": -16.68,
+    "estados": [
+      "MG",
+      "GO",
+      "DF",
+      "TO"
+    ]
+  },
+  {
+    "termo": "bão",
+    "significado": "Forma mineira e goiana de dizer bom.",
+    "exemplo_de_uso": "Esse café está bão demais.",
+    "categoria": "palavra",
+    "lng": -48.28,
+    "lat": -18.92,
+    "estados": [
+      "MG",
+      "GO"
+    ]
+  },
+  {
+    "termo": "nó",
+    "significado": "Interjeição mineira de espanto ou admiração.",
+    "exemplo_de_uso": "Nó, que susto!",
+    "categoria": "expressao",
+    "lng": -43.35,
+    "lat": -21.76,
+    "estados": [
+      "MG"
+    ]
+  },
+  {
+    "termo": "sô",
+    "significado": "Vocativo mineiro, usado no fim da frase, parecido com senhor ou amigo.",
+    "exemplo_de_uso": "Vem cá, sô!",
+    "categoria": "giria",
+    "lng": -43.5,
+    "lat": -20.39,
+    "estados": [
+      "MG"
+    ]
+  },
+  {
+    "termo": "capixaba",
+    "significado": "Natural ou habitante do Espírito Santo; do tupi, terreno limpo para plantação.",
+    "exemplo_de_uso": "Ela é capixaba, de Vitória.",
+    "categoria": "palavra",
+    "lng": -40.34,
+    "lat": -20.32,
+    "estados": [
+      "ES"
+    ]
+  },
+  {
+    "termo": "mermão",
+    "significado": "Forma carioca de dizer meu irmão, usada como vocativo entre amigos.",
+    "exemplo_de_uso": "Aí, mermão, tudo certo?",
+    "categoria": "giria",
+    "lng": -43.17,
+    "lat": -22.91,
+    "estados": [
+      "RJ"
+    ]
+  },
+  {
+    "termo": "coé",
+    "significado": "Saudação carioca, parecida com e aí? ou o que é?.",
+    "exemplo_de_uso": "Coé, beleza?",
+    "categoria": "giria",
+    "lng": -43.1,
+    "lat": -22.88,
+    "estados": [
+      "RJ"
+    ]
+  },
+  {
+    "termo": "sotaque carioca",
+    "significado": "Marcado pelo s chiado no fim das sílabas e por uma melodia cantada.",
+    "exemplo_de_uso": "Os meninos foram pra praia, com o s chiado.",
+    "categoria": "sotaque",
+    "lng": -43.21,
+    "lat": -22.95,
+    "estados": [
+      "RJ"
+    ]
+  },
+  {
+    "termo": "meu",
+    "significado": "Vocativo e marcador de conversa muito usado em São Paulo, parecido com cara.",
+    "exemplo_de_uso": "Meu, você viu aquilo?",
+    "categoria": "giria",
+    "lng": -46.63,
+    "lat": -23.55,
+    "estados": [
+      "SP"
+    ]
+  },
+  {
+    "termo": "mano",
+    "significado": "Vocativo muito usado em São Paulo entre amigos, equivalente a cara ou irmão.",
+    "exemplo_de_uso": "Mano, olha só isso.",
+    "categoria": "giria",
+    "lng": -46.53,
+    "lat": -23.66,
+    "estados": [
+      "SP"
+    ]
+  },
+  {
+    "termo": "da hora",
+    "significado": "Legal, muito bom ou divertido.",
+    "exemplo_de_uso": "Esse show foi da hora!",
+    "categoria": "giria",
+    "lng": -46.79,
+    "lat": -23.53,
+    "estados": [
+      "SP"
+    ]
+  },
+  {
+    "termo": "sotaque caipira",
+    "significado": "Sotaque do interior paulista e de regiões vizinhas, marcado pelo r retroflexo, o r puxado em porta.",
+    "exemplo_de_uso": "Vamo na porrrta?, com o r bem puxado.",
+    "categoria": "sotaque",
+    "lng": -47.65,
+    "lat": -22.73,
+    "estados": [
+      "SP",
+      "MG",
+      "GO",
+      "MS",
+      "PR"
+    ]
+  },
+  {
+    "termo": "bah",
+    "significado": "Interjeição gaúcha que marca espanto, admiração ou ênfase.",
+    "exemplo_de_uso": "Bah, que frio!",
+    "categoria": "expressao",
+    "lng": -51.23,
+    "lat": -30.03,
+    "estados": [
+      "RS",
+      "SC"
+    ]
+  },
+  {
+    "termo": "tchê",
+    "significado": "Vocativo gaúcho, equivalente a cara ou amigo.",
+    "exemplo_de_uso": "Tchê, vem cá!",
+    "categoria": "giria",
+    "lng": -53.81,
+    "lat": -29.69,
+    "estados": [
+      "RS"
+    ]
+  },
+  {
+    "termo": "guri",
+    "significado": "Menino, criança ou rapaz no Sul. A menina é chamada de guria.",
+    "exemplo_de_uso": "O guri já está na escola.",
+    "categoria": "palavra",
+    "lng": -51.18,
+    "lat": -29.17,
+    "estados": [
+      "RS",
+      "SC"
+    ]
+  },
+  {
+    "termo": "capaz",
+    "significado": "No Sul, capaz! quer dizer de jeito nenhum ou imagina.",
+    "exemplo_de_uso": "Obrigado! — Capaz, de nada.",
+    "categoria": "expressao",
+    "lng": -52.34,
+    "lat": -31.77,
+    "estados": [
+      "RS"
+    ]
+  },
+  {
+    "termo": "tri",
+    "significado": "Intensificador gaúcho: tri legal significa muito legal.",
+    "exemplo_de_uso": "O show foi tri bom!",
+    "categoria": "giria",
+    "lng": -51.2,
+    "lat": -30.05,
+    "estados": [
+      "RS"
+    ]
+  },
+  {
+    "termo": "bergamota",
+    "significado": "Tangerina, também chamada de mexerica em outras regiões.",
+    "exemplo_de_uso": "Comprei uma dúzia de bergamotas na feira.",
+    "categoria": "palavra",
+    "lng": -48.55,
+    "lat": -27.59,
+    "estados": [
+      "RS",
+      "SC",
+      "PR"
+    ]
+  },
+  {
+    "termo": "piá",
+    "significado": "Menino, criança ou jovem no Sul do país.",
+    "exemplo_de_uso": "Aquele piá corre muito.",
+    "categoria": "palavra",
+    "lng": -49.27,
+    "lat": -25.43,
+    "estados": [
+      "PR",
+      "SC"
+    ]
+  },
+  {
+    "termo": "vina",
+    "significado": "Salsicha, no Paraná.",
+    "exemplo_de_uso": "Dois cachorros-quentes com vina, por favor.",
+    "categoria": "palavra",
+    "lng": -49.3,
+    "lat": -25.45,
+    "estados": [
+      "PR"
+    ]
+  },
+  {
+    "termo": "maninho",
+    "significado": "Forma carinhosa de chamar alguém, parecida com mano; surgiu em Belém e se espalhou pela Amazônia.",
+    "exemplo_de_uso": "Fala, maninho, tudo bem?",
+    "categoria": "giria",
+    "lng": -51.1,
+    "lat": 0.0,
+    "estados": [
+      "PA",
+      "AP",
+      "AM"
+    ],
+    "fonte": "Portal Amazônia"
+  },
+  {
+    "termo": "de bubuia",
+    "significado": "Estar sem fazer nada, descansando; vem do tupi, com a ideia de boiar.",
+    "exemplo_de_uso": "No domingo eu fico de bubuia na rede.",
+    "categoria": "giria",
+    "lng": -60.05,
+    "lat": -3.1,
+    "estados": [
+      "AM",
+      "PA"
+    ],
+    "fonte": "Dicio"
+  },
+  {
+    "termo": "até o tucupi",
+    "significado": "Muito cheio, transbordando; o tucupi é o molho de mandioca típico do Norte.",
+    "exemplo_de_uso": "A festa estava até o tucupi!",
+    "categoria": "expressao",
+    "lng": -48.55,
+    "lat": -1.5,
+    "estados": [
+      "PA",
+      "AP",
+      "AM"
+    ],
+    "fonte": "Dicio"
+  },
+  {
+    "termo": "marrapaz",
+    "significado": "Interjeição de surpresa ou admiração, típica de Rondônia.",
+    "exemplo_de_uso": "Marrapaz, que calor!",
+    "categoria": "expressao",
+    "lng": -61.95,
+    "lat": -10.88,
+    "estados": [
+      "RO"
+    ],
+    "fonte": "Correio Braziliense/Flipar"
+  },
+  {
+    "termo": "tédoidé",
+    "significado": "Expressão de admiração, típica de Roraima.",
+    "exemplo_de_uso": "Tédoidé, que festa boa!",
+    "categoria": "expressao",
+    "lng": -60.67,
+    "lat": 2.82,
+    "estados": [
+      "RR"
+    ],
+    "fonte": "Correio Braziliense/Flipar"
+  },
+  {
+    "termo": "piseiro",
+    "significado": "Lugar de festa ao ar livre.",
+    "exemplo_de_uso": "Sábado tem piseiro lá no sítio.",
+    "categoria": "palavra",
+    "lng": -67.81,
+    "lat": -9.97,
+    "estados": [
+      "AC",
+      "RR"
+    ],
+    "fonte": "Portal Amazônia; Correio Braziliense/Flipar"
+  },
+  {
+    "termo": "bicho cacau",
+    "significado": "Pessoa que se acha melhor que todo mundo.",
+    "exemplo_de_uso": "Ele chegou se achando o bicho cacau.",
+    "categoria": "expressao",
+    "lng": -44.3,
+    "lat": -2.53,
+    "estados": [
+      "MA"
+    ],
+    "fonte": "Concursos no Brasil"
+  },
+  {
+    "termo": "armaria",
+    "significado": "Abreviação de Ave Maria, usada para expressar espanto.",
+    "exemplo_de_uso": "Armaria, que susto!",
+    "categoria": "expressao",
+    "lng": -47.48,
+    "lat": -5.52,
+    "estados": [
+      "MA"
+    ],
+    "fonte": "BlaBlaCar"
+  },
+  {
+    "termo": "galalau",
+    "significado": "Pessoa muito alta.",
+    "exemplo_de_uso": "Aquele galalau joga basquete.",
+    "categoria": "palavra",
+    "lng": -42.8,
+    "lat": -5.09,
+    "estados": [
+      "PI"
+    ],
+    "fonte": "BlaBlaCar"
+  },
+  {
+    "termo": "carioquinha",
+    "significado": "Pão francês, no Ceará.",
+    "exemplo_de_uso": "Compra dois carioquinhas na padaria.",
+    "categoria": "palavra",
+    "lng": -40.35,
+    "lat": -3.69,
+    "estados": [
+      "CE"
+    ],
+    "fonte": "Dicio"
+  },
+  {
+    "termo": "pão de água",
+    "significado": "Pão francês, no Rio Grande do Norte.",
+    "exemplo_de_uso": "Quero um pão de água com manteiga.",
+    "categoria": "palavra",
+    "lng": -35.21,
+    "lat": -5.79,
+    "estados": [
+      "RN"
+    ],
+    "fonte": "Dicio"
+  },
+  {
+    "termo": "eita píula",
+    "significado": "Expressão de admiração, típica do Rio Grande do Norte.",
+    "exemplo_de_uso": "Eita píula, que praia linda!",
+    "categoria": "expressao",
+    "lng": -37.34,
+    "lat": -5.19,
+    "estados": [
+      "RN"
+    ],
+    "fonte": "BlaBlaCar"
+  },
+  {
+    "termo": "tá com a gota",
+    "significado": "Estar com raiva ou nervoso.",
+    "exemplo_de_uso": "Ele tá com a gota hoje, nem fala com ninguém.",
+    "categoria": "expressao",
+    "lng": -38.56,
+    "lat": -6.89,
+    "estados": [
+      "PB"
+    ],
+    "fonte": "BlaBlaCar"
+  },
+  {
+    "termo": "pão de Jacó",
+    "significado": "Pão francês, em Pernambuco.",
+    "exemplo_de_uso": "Passa na padaria e traz pão de Jacó.",
+    "categoria": "palavra",
+    "lng": -40.5,
+    "lat": -9.39,
+    "estados": [
+      "PE"
+    ],
+    "fonte": "Dicio"
+  },
+  {
+    "termo": "pantim",
+    "significado": "Frescura, exagero em fazer drama por pouca coisa.",
+    "exemplo_de_uso": "Deixa de pantim e vem logo!",
+    "categoria": "giria",
+    "lng": -34.85,
+    "lat": -8.01,
+    "estados": [
+      "PE"
+    ],
+    "fonte": "BlaBlaCar"
+  },
+  {
+    "termo": "pagar sapo",
+    "significado": "Passar vergonha.",
+    "exemplo_de_uso": "Ele pagou sapo na frente de todo mundo.",
+    "categoria": "expressao",
+    "lng": -36.66,
+    "lat": -9.75,
+    "estados": [
+      "AL"
+    ],
+    "fonte": "BlaBlaCar"
+  },
+  {
+    "termo": "acoitar",
+    "significado": "Esconder, abrigar ou acolher alguém.",
+    "exemplo_de_uso": "Ela acoitou o amigo em casa.",
+    "categoria": "palavra",
+    "lng": -37.07,
+    "lat": -10.91,
+    "estados": [
+      "SE"
+    ],
+    "fonte": "BlaBlaCar"
+  },
+  {
+    "termo": "barril",
+    "significado": "Algo muito bom ou muito ruim, dependendo do contexto.",
+    "exemplo_de_uso": "Essa prova está barril!",
+    "categoria": "giria",
+    "lng": -40.84,
+    "lat": -14.86,
+    "estados": [
+      "BA"
+    ],
+    "fonte": "BlaBlaCar"
+  },
+  {
+    "termo": "meu rei",
+    "significado": "Saudação baiana, parecida com mano.",
+    "exemplo_de_uso": "Fala, meu rei!",
+    "categoria": "giria",
+    "lng": -39.05,
+    "lat": -14.79,
+    "estados": [
+      "BA"
+    ],
+    "fonte": "BlaBlaCar"
+  },
+  {
+    "termo": "camelo",
+    "significado": "Gíria para bicicleta; ficou famosa na música Eduardo e Mônica.",
+    "exemplo_de_uso": "Fui de camelo até o parque.",
+    "categoria": "giria",
+    "lng": -56.1,
+    "lat": -15.6,
+    "estados": [
+      "DF",
+      "GO",
+      "MT",
+      "MS",
+      "RJ"
+    ],
+    "fonte": "Dicio"
+  },
+  {
+    "termo": "padoca",
+    "significado": "Padaria; termo muito típico de São Paulo.",
+    "exemplo_de_uso": "Vou na padoca comprar pão.",
+    "categoria": "palavra",
+    "lng": -46.7,
+    "lat": -23.57,
+    "estados": [
+      "SP"
+    ],
+    "fonte": "Dicio"
+  },
+  {
+    "termo": "caô",
+    "significado": "Confusão, mentira ou enrolação.",
+    "exemplo_de_uso": "Não quero caô comigo, hein.",
+    "categoria": "giria",
+    "lng": -43.31,
+    "lat": -22.79,
+    "estados": [
+      "RJ"
+    ],
+    "fonte": "Brasil Post"
+  },
+  {
+    "termo": "gastura",
+    "significado": "Irritação, aflição ou agonia.",
+    "exemplo_de_uso": "Que gastura esse barulho!",
+    "categoria": "palavra",
+    "lng": -40.29,
+    "lat": -20.33,
+    "estados": [
+      "ES"
+    ],
+    "fonte": "BlaBlaCar; Dicio"
+  },
+  {
+    "termo": "pão de sal",
+    "significado": "Pão francês, em Minas Gerais e no Espírito Santo.",
+    "exemplo_de_uso": "Pão de sal quentinho é bom demais.",
+    "categoria": "palavra",
+    "lng": -43.86,
+    "lat": -16.73,
+    "estados": [
+      "MG",
+      "ES"
+    ],
+    "fonte": "Dicio; BlaBlaCar"
+  },
+  {
+    "termo": "cacetinho",
+    "significado": "Pão francês, no Rio Grande do Sul.",
+    "exemplo_de_uso": "Dois cacetinhos, por favor.",
+    "categoria": "palavra",
+    "lng": -52.41,
+    "lat": -28.26,
+    "estados": [
+      "RS"
+    ],
+    "fonte": "Dicio"
+  },
+  {
+    "termo": "tax tolo",
+    "significado": "Expressão de espanto ou incredulidade diante do que alguém disse ou decidiu, típica de Florianópolis.",
+    "exemplo_de_uso": "Vai largar o emprego? Tax tolo?",
+    "categoria": "expressao",
+    "lng": -48.5,
+    "lat": -27.6,
+    "estados": [
+      "SC"
+    ],
+    "fonte": "NSC Total"
+  }
+]

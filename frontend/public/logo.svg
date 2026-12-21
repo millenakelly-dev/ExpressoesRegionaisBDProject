@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 80" role="img" aria-label="Mapa de Falas">
+  <g transform="translate(4,4) scale(1.5)">
+    <path d="M24 45C24 45 9 30 9 19a15 15 0 0 1 30 0c0 11-15 26-15 26z" fill="#FB7185"/>
+    <rect x="16.5" y="16" width="3" height="7" rx="1.5" fill="#130B17"/>
+    <rect x="22.5" y="12" width="3" height="15" rx="1.5" fill="#130B17"/>
+    <rect x="28.5" y="14.5" width="3" height="10" rx="1.5" fill="#130B17"/>
+  </g>
+  <text x="88" y="40" font-family="Poppins, Inter, system-ui, sans-serif" font-size="30" font-weight="600" fill="#F4E9F8">Mapa de Falas</text>
+  <text x="89" y="62" font-family="Inter, system-ui, sans-serif" font-size="14" fill="#A592B0">Falas de cada canto</text>
+</svg>

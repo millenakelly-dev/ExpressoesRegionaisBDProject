@@ -1,0 +1,109 @@
+:root {
+  color-scheme: dark;
+  --bg: #130b17;
+  --surface: #1e1226;
+  --surface-2: #28173290;
+  --borda: #36223f;
+  --texto: #f4e9f8;
+  --suave: #a592b0;
+  --marca: #fb7185;
+  --marca-forte: #fda4af;
+  --marca-fundo: rgba(251, 113, 133, 0.14);
+  --lilas: #c084fc;
+}
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; }
+body {
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--texto);
+  background: var(--bg);
+}
+.app { display: flex; height: 100%; }
+.painel {
+  width: 390px; max-width: 100%;
+  display: flex; flex-direction: column; gap: 14px;
+  padding: 20px; background: var(--bg);
+  border-right: 1px solid var(--borda); overflow: hidden; z-index: 2;
+}
+.marca { display: flex; align-items: center; gap: 12px; }
+.painel h1 {
+  margin: 0; font-family: Poppins, Inter, sans-serif;
+  font-size: 1.45rem; font-weight: 600; color: var(--texto); line-height: 1.1;
+}
+.marca p { margin: 4px 0 0; color: var(--suave); font-size: .82rem; line-height: 1.35; }
+.map { flex: 1; height: 100%; min-width: 0; background: var(--bg); }
+
+.abas { display: flex; background: var(--surface); border: 1px solid var(--borda); border-radius: 12px; padding: 4px; }
+.abas button {
+  flex: 1; border: 0; background: transparent; padding: 9px;
+  border-radius: 9px; font-weight: 600; font-family: inherit; color: var(--suave); cursor: pointer;
+  transition: background .15s, color .15s;
+}
+.abas button:hover:not(:disabled):not(.ativa) { color: var(--texto); }
+.abas button.ativa { background: var(--marca); color: var(--bg); }
+.abas button:disabled { opacity: .4; cursor: not-allowed; }
+
+.raio { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: .85rem; color: var(--suave); }
+.chip {
+  border: 1px solid var(--borda); background: var(--surface); color: var(--texto);
+  border-radius: 999px; padding: 4px 11px; cursor: pointer; font-size: .8rem; font-family: inherit;
+}
+.chip:hover { border-color: var(--marca); }
+.chip.ativo { background: var(--marca); border-color: var(--marca); color: var(--bg); font-weight: 600; }
+
+.busca {
+  width: 100%; padding: 11px 13px; border: 1px solid var(--borda);
+  border-radius: 12px; font-size: .95rem; font-family: inherit;
+  background: var(--surface); color: var(--texto);
+}
+.busca::placeholder { color: var(--suave); }
+.busca:focus { outline: 2px solid var(--marca); outline-offset: 0; border-color: transparent; }
+
+.aviso { margin: 0; padding: 9px 11px; border-radius: 10px; background: var(--marca-fundo); color: var(--marca-forte); font-size: .85rem; border: 1px solid rgba(251,113,133,.3); }
+.aviso.erro { background: rgba(239, 68, 68, .14); color: #fca5a5; border-color: rgba(239,68,68,.35); }
+.contagem { font-size: .8rem; color: var(--suave); }
+
+.lista { list-style: none; margin: 0; padding: 0 4px 0 0; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 10px; scrollbar-width: thin; scrollbar-color: var(--borda) transparent; }
+.item {
+  background: var(--surface); border: 1px solid var(--borda);
+  border-radius: 14px; padding: 13px; cursor: pointer; transition: border-color .15s, transform .15s;
+}
+.item:hover { border-color: var(--marca); transform: translateY(-1px); }
+.item.sel { border-color: var(--marca); box-shadow: 0 0 0 3px var(--marca-fundo); }
+.item .topo { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.item strong { font-size: 1rem; }
+.item p { margin: 6px 0 0; font-size: .88rem; color: var(--suave); line-height: 1.4; }
+.item small { display: inline-block; margin-top: 6px; color: var(--marca); font-weight: 600; }
+.tag { font-size: .7rem; background: var(--marca-fundo); color: var(--marca-forte); padding: 3px 9px; border-radius: 999px; font-weight: 600; }
+.estados { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.estados span { font-size: .68rem; font-weight: 600; letter-spacing: .03em; color: var(--suave); border: 1px solid var(--borda); border-radius: 6px; padding: 1px 6px; }
+.item.sel .estados span { color: var(--marca-forte); border-color: rgba(251,113,133,.4); }
+.vazio { text-align: center; color: var(--suave); padding: 28px 8px; font-size: .9rem; }
+
+/* Escurece o mapa do OpenStreetMap (sem precisar de chave de API) */
+.tiles-escuros { filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.92) saturate(0.55); }
+
+/* Marcadores personalizados */
+.pin { background: none; border: 0; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .5)); }
+
+/* Leaflet no tema escuro */
+.leaflet-container { background: var(--bg); font-family: inherit; }
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip { background: var(--surface); color: var(--texto); border: 1px solid var(--borda); }
+.leaflet-popup-content-wrapper { border-radius: 14px; }
+.leaflet-popup-content { margin: 14px 16px; font-size: .9rem; line-height: 1.4; }
+.leaflet-popup-content small { color: var(--marca-forte); }
+.leaflet-popup-content em { color: var(--suave); }
+.leaflet-container a.leaflet-popup-close-button { color: var(--suave); }
+.leaflet-bar a,
+.leaflet-bar a:hover { background: var(--surface); color: var(--texto); border-bottom: 1px solid var(--borda); }
+.leaflet-bar a:hover { color: var(--marca); }
+.leaflet-bar { border: 1px solid var(--borda); }
+.leaflet-control-attribution { background: rgba(19, 11, 23, .75) !important; color: var(--suave) !important; }
+.leaflet-control-attribution a { color: var(--marca-forte) !important; }
+
+@media (max-width: 760px) {
+  .app { flex-direction: column-reverse; }
+  .painel { width: 100%; height: 48%; border-right: 0; border-top: 1px solid var(--borda); }
+  .map { height: 52%; flex: none; }
+}
