@@ -1,12 +1,13 @@
 {
   "name": "falas-backend",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "API do mapa de falas e gírias regionais (Node + PostGIS)",
   "type": "module",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
-    "dev": "node --watch src/server.js"
+    "dev": "node --watch src/server.js",
+    "seed": "node scripts/seed.js"
   },
   "dependencies": {
     "cors": "^2.8.5",
