@@ -33,7 +33,8 @@ const abrangenciaSql = (pEstados, pGeo) => `
     WHEN cardinality(${pEstados}::text[]) > 0
       THEN (SELECT ST_Multi(ST_Union(geom)) FROM estados WHERE sigla = ANY(${pEstados}::text[]))
     WHEN ${pGeo}::text IS NOT NULL
-      THEN ST_Multi(ST_SetSRID(ST_GeomFromGeoJSON(${pGeo}::text), 4326))
+      THEN ST_Multi(ST_CollectionExtract(
+             ST_MakeValid(ST_SetSRID(ST_GeomFromGeoJSON(${pGeo}::text), 4326)), 3))
     ELSE NULL
   END`;
 
