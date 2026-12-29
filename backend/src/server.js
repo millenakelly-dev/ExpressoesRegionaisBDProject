@@ -1,12 +1,9 @@
-import "dotenv/config";
 import express from "express";
 import cors from "cors";
-import pg from "pg";
-
-const pool = new pg.Pool({
-  connectionString: process.env.DATABASE_URL,
-  ssl: process.env.PGSSL === "off" ? false : { rejectUnauthorized: false },
-});
+import { ObjectId } from "mongodb";
+import { conectar, expressoes } from "./db.js";
+import { listaEstados, estadoExiste, montarAbrangencia } from "./estados.js";
+import { distanciaM, areaAprox, retangulo } from "./geo.js";
 
 const app = express();
 app.use(cors({ origin: process.env.CORS_ORIGIN || "*" }));
@@ -14,29 +11,10 @@ app.use(express.json({ limit: "1mb" }));
 
 const CATEGORIAS = ["giria", "sotaque", "palavra", "expressao"];
 
-// Colunas devolvidas ao frontend (geometrias em GeoJSON e lista de estados)
-const COLS = `
-  expressoes.id, expressoes.termo, expressoes.significado, expressoes.exemplo_de_uso,
-  expressoes.categoria, expressoes.audio_url, expressoes.autor, expressoes.criado_em,
-  ST_AsGeoJSON(expressoes.origem)::json      AS origem,
-  ST_AsGeoJSON(expressoes.abrangencia)::json AS abrangencia,
-  COALESCE(
-    (SELECT array_agg(ee.estado_sigla::text ORDER BY ee.estado_sigla)
-       FROM expressao_estados ee WHERE ee.expressao_id = expressoes.id),
-    '{}'::text[]
-  ) AS estados
-`;
+// Formato que o frontend já espera
+const paraApi = ({ _id, area_m2, ...doc }) => ({ id: _id.toString(), ...doc });
 
-// Abrangência: união dos estados escolhidos; se não houver, usa o desenho enviado
-const abrangenciaSql = (pEstados, pGeo) => `
-  CASE
-    WHEN cardinality(${pEstados}::text[]) > 0
-      THEN (SELECT ST_Multi(ST_Union(geom)) FROM estados WHERE sigla = ANY(${pEstados}::text[]))
-    WHEN ${pGeo}::text IS NOT NULL
-      THEN ST_Multi(ST_CollectionExtract(
-             ST_MakeValid(ST_SetSRID(ST_GeomFromGeoJSON(${pGeo}::text), 4326)), 3))
-    ELSE NULL
-  END`;
+const idValido = (id) => /^[a-f\d]{24}$/i.test(id);
 
 const num = (v) => (v === undefined || v === "" ? NaN : Number(v));
 
@@ -58,69 +36,65 @@ function validar(body) {
     return "'estados' deve ser uma lista de siglas, ex.: [\"PB\", \"PE\"].";
   if (normalizarEstados(estados).some((s) => !/^[A-Z]{2}$/.test(s)))
     return "Cada estado deve ser uma sigla de duas letras.";
+  if (normalizarEstados(estados).some((s) => !estadoExiste(s)))
+    return "Sigla de estado inexistente.";
   return null;
 }
 
-async function vincularEstados(client, id, estados) {
-  await client.query("DELETE FROM expressao_estados WHERE expressao_id = $1", [id]);
-  if (estados.length) {
-    await client.query(
-      "INSERT INTO expressao_estados (expressao_id, estado_sigla) SELECT $1, unnest($2::text[])",
-      [id, estados]
-    );
-  }
+function montarDocumento(b) {
+  const estados = normalizarEstados(b.estados).sort();
+  const abrangencia = montarAbrangencia(estados, b.abrangencia);
+  return {
+    termo: b.termo.trim(),
+    significado: b.significado.trim(),
+    exemplo_de_uso: b.exemplo_de_uso ?? null,
+    categoria: b.categoria,
+    audio_url: b.audio_url ?? null,
+    autor: b.autor ?? null,
+    origem: { type: "Point", coordinates: b.origem.coordinates.map(Number) },
+    abrangencia,
+    estados,
+    area_m2: areaAprox(abrangencia),
+  };
 }
 
-const erroDeEstado = (e) => e.code === "23503"; // chave estrangeira: sigla inexistente
+// 16755 = o MongoDB recusou a geometria (ex.: linhas que se cruzam)
+const falhar = (res, e, mensagem) => {
+  if (e.code === 16755)
+    return res.status(400).json({ erro: "Área ou ponto inválido. Verifique se as linhas não se cruzam." });
+  console.error(e);
+  res.status(500).json({ erro: mensagem });
+};
 
 // ---------- Estados ----------
-app.get("/estados", async (_req, res) => {
-  try {
-    const { rows } = await pool.query(
-      "SELECT sigla::text AS sigla, nome, regiao FROM estados ORDER BY nome"
-    );
-    res.json(rows);
-  } catch (e) {
-    console.error(e);
-    res.status(500).json({ erro: "Erro ao listar estados." });
-  }
-});
+app.get("/estados", (_req, res) => res.json(listaEstados));
 
 // ---------- READ: área visível do mapa (bbox) ----------
 // GET /expressoes?bbox=minLng,minLat,maxLng,maxLat&termo=oxente
 app.get("/expressoes", async (req, res) => {
   try {
-    const [minLng, minLat, maxLng, maxLat] = String(req.query.bbox ?? "")
-      .split(",")
-      .map(Number);
-    if ([minLng, minLat, maxLng, maxLat].some(Number.isNaN))
-      return res
-        .status(400)
-        .json({ erro: "Informe bbox=minLng,minLat,maxLng,maxLat." });
+    const caixa = String(req.query.bbox ?? "").split(",").map(Number);
+    if (caixa.length !== 4 || caixa.some(Number.isNaN))
+      return res.status(400).json({ erro: "Informe bbox=minLng,minLat,maxLng,maxLat." });
 
-    const params = [minLng, minLat, maxLng, maxLat];
-    let filtroTermo = "";
-    if (req.query.termo) {
-      params.push(`%${req.query.termo}%`);
-      filtroTermo = `AND termo ILIKE $5`;
+    const filtro = {};
+    const area = retangulo(...caixa);
+    if (area) {
+      const naTela = { $geoIntersects: { $geometry: area } };
+      filtro.$or = [{ origem: naTela }, { abrangencia: naTela }];
     }
-
-    const { rows } = await pool.query(
-      `SELECT ${COLS} FROM expressoes
-       WHERE (origem && ST_MakeEnvelope($1,$2,$3,$4,4326)
-              OR abrangencia && ST_MakeEnvelope($1,$2,$3,$4,4326))
-       ${filtroTermo}
-       LIMIT 500`,
-      params
-    );
-    res.json(rows);
+    if (req.query.termo) {
+      const seguro = String(req.query.termo).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      filtro.termo = { $regex: seguro, $options: "i" };
+    }
+    const docs = await expressoes.find(filtro).limit(500).toArray();
+    res.json(docs.map(paraApi));
   } catch (e) {
-    console.error(e);
-    res.status(500).json({ erro: "Erro ao buscar expressões." });
+    falhar(res, e, "Erro ao buscar expressões.");
   }
 });
 
-// ---------- READ: pontos a uma distância do usuário ----------
+// ---------- READ: pontos a uma distância do usuário ($near) ----------
 // GET /expressoes/proximas?lat=-6.77&lng=-37.8&raio=2000   (raio em metros)
 app.get("/expressoes/proximas", async (req, res) => {
   try {
@@ -130,25 +104,23 @@ app.get("/expressoes/proximas", async (req, res) => {
     if ([lat, lng, raio].some(Number.isNaN))
       return res.status(400).json({ erro: "Informe lat, lng e raio (metros)." });
 
-    const { rows } = await pool.query(
-      `SELECT ${COLS},
-              ST_Distance(origem::geography, p.g) AS distancia_m
-       FROM expressoes,
-            LATERAL (SELECT ST_SetSRID(ST_MakePoint($1,$2),4326)::geography AS g) p
-       WHERE ST_DWithin(origem::geography, p.g, $3)
-       ORDER BY distancia_m
-       LIMIT 500`,
-      [lng, lat, raio]
+    const docs = await expressoes
+      .find({
+        origem: {
+          $near: { $geometry: { type: "Point", coordinates: [lng, lat] }, $maxDistance: raio },
+        },
+      })
+      .limit(500)
+      .toArray();
+    res.json(
+      docs.map((d) => ({ ...paraApi(d), distancia_m: distanciaM([lng, lat], d.origem.coordinates) }))
     );
-    res.json(rows);
   } catch (e) {
-    console.error(e);
-    res.status(500).json({ erro: "Erro na busca por proximidade." });
+    falhar(res, e, "Erro na busca por proximidade.");
   }
 });
 
-// ---------- READ: "o que se fala aqui?" ----------
-// GET /expressoes/no-ponto?lat=-6.77&lng=-37.8
+// ---------- READ: "o que se fala aqui?" ($geoIntersects) ----------
 app.get("/expressoes/no-ponto", async (req, res) => {
   try {
     const lat = num(req.query.lat);
@@ -156,149 +128,79 @@ app.get("/expressoes/no-ponto", async (req, res) => {
     if ([lat, lng].some(Number.isNaN))
       return res.status(400).json({ erro: "Informe lat e lng." });
 
-    const { rows } = await pool.query(
-      `SELECT ${COLS} FROM expressoes
-       WHERE abrangencia IS NOT NULL
-         AND ST_Contains(abrangencia, ST_SetSRID(ST_MakePoint($1,$2),4326))
-       ORDER BY ST_Area(abrangencia::geography)`,
-      [lng, lat]
-    );
-    res.json(rows);
+    const docs = await expressoes
+      .find({
+        abrangencia: { $geoIntersects: { $geometry: { type: "Point", coordinates: [lng, lat] } } },
+      })
+      .sort({ area_m2: 1 })
+      .toArray();
+    res.json(docs.map(paraApi));
   } catch (e) {
-    console.error(e);
-    res.status(500).json({ erro: "Erro ao consultar o ponto." });
+    falhar(res, e, "Erro ao consultar o ponto.");
   }
 });
 
 // ---------- READ: uma expressão ----------
 app.get("/expressoes/:id", async (req, res) => {
+  if (!idValido(req.params.id)) return res.status(400).json({ erro: "ID inválido." });
   try {
-    const { rows } = await pool.query(
-      `SELECT ${COLS} FROM expressoes WHERE id = $1`,
-      [req.params.id]
-    );
-    if (!rows.length) return res.status(404).json({ erro: "Não encontrada." });
-    res.json(rows[0]);
+    const doc = await expressoes.findOne({ _id: new ObjectId(req.params.id) });
+    if (!doc) return res.status(404).json({ erro: "Não encontrada." });
+    res.json(paraApi(doc));
   } catch (e) {
-    res.status(400).json({ erro: "ID inválido." });
+    falhar(res, e, "Erro ao buscar.");
   }
 });
 
 // ---------- CREATE ----------
-// Corpo: { termo, significado, categoria, origem (Point),
-//          estados: ["PB","PE"]  (opcional)  OU  abrangencia (Polygon/MultiPolygon, opcional) }
 app.post("/expressoes", async (req, res) => {
   const erro = validar(req.body);
   if (erro) return res.status(400).json({ erro });
-
-  const b = req.body;
-  const estados = normalizarEstados(b.estados);
-  const client = await pool.connect();
   try {
-    await client.query("BEGIN");
-    const ins = await client.query(
-      `INSERT INTO expressoes
-         (termo, significado, exemplo_de_uso, categoria, audio_url, autor, origem, abrangencia)
-       VALUES ($1,$2,$3,$4,$5,$6,
-               ST_SetSRID(ST_GeomFromGeoJSON($7),4326),
-               ${abrangenciaSql("$8", "$9")})
-       RETURNING id`,
-      [
-        b.termo.trim(),
-        b.significado.trim(),
-        b.exemplo_de_uso ?? null,
-        b.categoria,
-        b.audio_url ?? null,
-        b.autor ?? null,
-        JSON.stringify(b.origem),
-        estados,
-        b.abrangencia ? JSON.stringify(b.abrangencia) : null,
-      ]
-    );
-    const id = ins.rows[0].id;
-    await vincularEstados(client, id, estados);
-    await client.query("COMMIT");
-
-    const { rows } = await pool.query(`SELECT ${COLS} FROM expressoes WHERE id = $1`, [id]);
-    res.status(201).json(rows[0]);
+    const doc = { ...montarDocumento(req.body), criado_em: new Date() };
+    const { insertedId } = await expressoes.insertOne(doc);
+    res.status(201).json(paraApi({ ...doc, _id: insertedId }));
   } catch (e) {
-    await client.query("ROLLBACK");
-    console.error(e);
-    if (erroDeEstado(e)) return res.status(400).json({ erro: "Sigla de estado inexistente." });
-    res.status(500).json({ erro: "Erro ao cadastrar." });
-  } finally {
-    client.release();
+    falhar(res, e, "Erro ao cadastrar.");
   }
 });
 
 // ---------- UPDATE ----------
 app.put("/expressoes/:id", async (req, res) => {
+  if (!idValido(req.params.id)) return res.status(400).json({ erro: "ID inválido." });
   const erro = validar(req.body);
   if (erro) return res.status(400).json({ erro });
-
-  const b = req.body;
-  const estados = normalizarEstados(b.estados);
-  const client = await pool.connect();
   try {
-    await client.query("BEGIN");
-    const up = await client.query(
-      `UPDATE expressoes SET
-         termo = $2, significado = $3, exemplo_de_uso = $4, categoria = $5,
-         audio_url = $6, autor = $7,
-         origem = ST_SetSRID(ST_GeomFromGeoJSON($8),4326),
-         abrangencia = ${abrangenciaSql("$9", "$10")}
-       WHERE id = $1
-       RETURNING id`,
-      [
-        req.params.id,
-        b.termo.trim(),
-        b.significado.trim(),
-        b.exemplo_de_uso ?? null,
-        b.categoria,
-        b.audio_url ?? null,
-        b.autor ?? null,
-        JSON.stringify(b.origem),
-        estados,
-        b.abrangencia ? JSON.stringify(b.abrangencia) : null,
-      ]
+    const doc = await expressoes.findOneAndUpdate(
+      { _id: new ObjectId(req.params.id) },
+      { $set: montarDocumento(req.body) },
+      { returnDocument: "after" }
     );
-    if (!up.rows.length) {
-      await client.query("ROLLBACK");
-      return res.status(404).json({ erro: "Não encontrada." });
-    }
-    await vincularEstados(client, req.params.id, estados);
-    await client.query("COMMIT");
-
-    const { rows } = await pool.query(`SELECT ${COLS} FROM expressoes WHERE id = $1`, [
-      req.params.id,
-    ]);
-    res.json(rows[0]);
+    if (!doc) return res.status(404).json({ erro: "Não encontrada." });
+    res.json(paraApi(doc));
   } catch (e) {
-    await client.query("ROLLBACK");
-    console.error(e);
-    if (erroDeEstado(e)) return res.status(400).json({ erro: "Sigla de estado inexistente." });
-    if (e.code === "22P02") return res.status(400).json({ erro: "ID inválido." });
-    res.status(500).json({ erro: "Erro ao atualizar." });
-  } finally {
-    client.release();
+    falhar(res, e, "Erro ao atualizar.");
   }
 });
 
 // ---------- DELETE ----------
 app.delete("/expressoes/:id", async (req, res) => {
+  if (!idValido(req.params.id)) return res.status(400).json({ erro: "ID inválido." });
   try {
-    const { rowCount } = await pool.query(
-      "DELETE FROM expressoes WHERE id = $1",
-      [req.params.id]
-    );
-    if (!rowCount) return res.status(404).json({ erro: "Não encontrada." });
+    const { deletedCount } = await expressoes.deleteOne({ _id: new ObjectId(req.params.id) });
+    if (!deletedCount) return res.status(404).json({ erro: "Não encontrada." });
     res.status(204).end();
   } catch (e) {
-    res.status(400).json({ erro: "ID inválido." });
+    falhar(res, e, "Erro ao excluir.");
   }
 });
 
 app.get("/", (_req, res) => res.json({ status: "ok", api: "falas-backend" }));
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`API rodando na porta ${PORT}`));
+conectar()
+  .then(() => app.listen(PORT, () => console.log(`API rodando na porta ${PORT}`)))
+  .catch((e) => {
+    console.error("Não foi possível conectar ao MongoDB:", e.message);
+    process.exit(1);
+  });
