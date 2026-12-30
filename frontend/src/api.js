@@ -1,11 +1,20 @@
+import { auth } from "./firebase.js";
+
 const BASE = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
-async function requisitar(metodo, caminho, { params, corpo, signal } = {}) {
+async function requisitar(metodo, caminho, { params, corpo, arquivo, signal } = {}) {
   const query = params ? `?${new URLSearchParams(params)}` : "";
+  const headers = {};
+  if (corpo) headers["Content-Type"] = "application/json";
+  if (arquivo) headers["Content-Type"] = arquivo.type;
+  // Leituras também exigem login; o token vai em todas as chamadas
+  if (auth?.currentUser)
+    headers.Authorization = `Bearer ${await auth.currentUser.getIdToken()}`;
+
   const res = await fetch(`${BASE}${caminho}${query}`, {
     method: metodo,
-    headers: corpo ? { "Content-Type": "application/json" } : undefined,
-    body: corpo ? JSON.stringify(corpo) : undefined,
+    headers,
+    body: arquivo ?? (corpo ? JSON.stringify(corpo) : undefined),
     signal,
   });
   if (!res.ok) {
@@ -40,6 +49,7 @@ export function buscarProximas({ lat, lng }, raio, signal) {
 }
 
 export const listarEstados = (signal) => requisitar("GET", "/estados", { signal });
+export const enviarImagem = (arquivo) => requisitar("POST", "/imagens", { arquivo });
 export const criarExpressao = (corpo) => requisitar("POST", "/expressoes", { corpo });
 export const atualizarExpressao = (id, corpo) =>
   requisitar("PUT", `/expressoes/${id}`, { corpo });

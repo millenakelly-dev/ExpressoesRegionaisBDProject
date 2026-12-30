@@ -23,7 +23,8 @@ body {
   width: 390px; max-width: 100%;
   display: flex; flex-direction: column; gap: 14px;
   padding: 20px; background: var(--bg);
-  border-right: 1px solid var(--borda); overflow: hidden; z-index: 2;
+  border-right: 1px solid var(--borda); overflow: hidden;
+  position: relative; z-index: 1100; /* acima da camada "Mapa bloqueado", para o login aparecer por cima */
 }
 .marca { display: flex; align-items: center; gap: 12px; }
 .painel h1 {
@@ -31,7 +32,13 @@ body {
   font-size: 1.45rem; font-weight: 600; color: var(--texto); line-height: 1.1;
 }
 .marca p { margin: 4px 0 0; color: var(--suave); font-size: .82rem; line-height: 1.35; }
-.mapa-wrap { flex: 1; height: 100%; min-width: 0; }
+.mapa-wrap { flex: 1; height: 100%; min-width: 0; position: relative; }
+.mapa-bloqueado {
+  position: absolute; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center;
+  padding: 24px; text-align: center; background: rgba(19, 11, 23, .72); backdrop-filter: blur(3px);
+}
+.mapa-bloqueado strong { font-size: 1.1rem; }
+.mapa-bloqueado p { margin: 6px 0 0; color: var(--suave); }
 .map { width: 100%; height: 100%; background: var(--bg); }
 
 .abas { display: flex; background: var(--surface); border: 1px solid var(--borda); border-radius: 12px; padding: 4px; }
@@ -167,3 +174,12 @@ textarea.entrada { resize: vertical; min-height: 70px; }
 
 /* Cursor de mira enquanto marca pontos no mapa */
 .mirando .leaflet-container, .mirando .leaflet-grab, .mirando .leaflet-interactive { cursor: crosshair !important; }
+
+/* ---------- Conta ---------- */
+.conta { display: flex; flex-direction: column; gap: 6px; font-size: .82rem; color: var(--suave); }
+.conta-email { overflow-wrap: anywhere; }
+.conta-links { display: flex; flex-wrap: wrap; gap: 10px; }
+.conta-form { display: flex; flex-direction: column; gap: 12px; }
+.conta-form h2 { margin: 0; }
+
+.foto { display: block; width: 100%; max-height: 160px; object-fit: cover; border-radius: 10px; margin: 6px 0; }

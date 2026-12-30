@@ -26,6 +26,29 @@ export default function FormExpressao({
   const [estadosSel, setEstadosSel] = useState(item?.estados ?? []);
   const [tentou, setTentou] = useState(false);
 
+  const [imagemUrl, setImagemUrl] = useState(item?.imagem_url ?? null);
+  const [arquivo, setArquivo] = useState(null);
+  const [previa, setPrevia] = useState(null);
+  const [erroImagem, setErroImagem] = useState("");
+
+  // Prévia do arquivo escolhido
+  useEffect(() => {
+    if (!arquivo) return setPrevia(null);
+    const endereco = URL.createObjectURL(arquivo);
+    setPrevia(endereco);
+    return () => URL.revokeObjectURL(endereco);
+  }, [arquivo]);
+
+  function escolherImagem(e) {
+    const f = e.target.files[0];
+    e.target.value = "";
+    if (!f) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(f.type) || f.size > 5 * 1024 * 1024)
+      return setErroImagem("Use uma imagem JPG, PNG ou WebP de até 5 MB.");
+    setErroImagem("");
+    setArquivo(f);
+  }
+
   const [listaEstados, setListaEstados] = useState([]);
   const [erroEstados, setErroEstados] = useState("");
 
@@ -106,7 +129,7 @@ export default function FormExpressao({
     e.preventDefault();
     setTentou(true);
     if (Object.keys(erros).length > 0) return;
-    await onSalvar(montarCorpo(campos));
+    await onSalvar({ ...montarCorpo(campos), imagem_url: imagemUrl }, arquivo);
   }
 
   const erro = (chave) => tentou && erros[chave] && <p className="erro-campo">{erros[chave]}</p>;
@@ -222,6 +245,26 @@ export default function FormExpressao({
             />
           </label>
         </div>
+        <label className="campo">
+          <span>Imagem (opcional)</span>
+          <input type="file" accept="image/jpeg,image/png,image/webp" onChange={escolherImagem} />
+          {erroImagem && <p className="erro-campo">{erroImagem}</p>}
+        </label>
+        {(previa || imagemUrl) && (
+          <>
+            <img className="foto" src={previa || imagemUrl} alt="Prévia da imagem" />
+            <button
+              type="button"
+              className="btn-link"
+              onClick={() => {
+                setArquivo(null);
+                setImagemUrl(null);
+              }}
+            >
+              Remover imagem
+            </button>
+          </>
+        )}
       </section>
 
       <section className="bloco">

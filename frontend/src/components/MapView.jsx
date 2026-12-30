@@ -14,6 +14,8 @@ import {
 import L from "leaflet";
 
 const CENTRO_PADRAO = [-14.2, -51.9]; // Brasil
+// Limite do mapa: caixa que envolve o Brasil, com uma folga para as bordas
+const LIMITE_BRASIL = [[-35.5, -75.0], [6.5, -33.0]]; // [sul, oeste], [norte, leste]
 const toLatLng = ([lng, lat]) => [lat, lng];
 
 // Aceita Polygon ou MultiPolygon (GeoJSON) e devolve o formato do Leaflet
@@ -115,14 +117,23 @@ export default function MapView({
   onMapClick,
   onMoverOrigem,
   foco,
+  podeEditar,
   onEditar,
   onExcluir,
+  bloqueado,
 }) {
   const vertices = rascunho?.vertices ?? [];
 
   return (
     <div className={`mapa-wrap${rascunho?.ferramenta ? " mirando" : ""}`}>
-      <MapContainer center={CENTRO_PADRAO} zoom={4} className="map">
+      <MapContainer
+        center={CENTRO_PADRAO}
+        zoom={4}
+        minZoom={3}
+        maxBounds={LIMITE_BRASIL}
+        maxBoundsViscosity={1.0}
+        className="map"
+      >
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -181,6 +192,7 @@ export default function MapView({
                 <br />
                 <small>{item.categoria}</small>
                 <p style={{ margin: "6px 0" }}>{item.significado}</p>
+                {item.imagem_url && <img className="foto" src={item.imagem_url} alt={item.termo} />}
                 {item.estados?.length > 0 && (
                   <p style={{ margin: "6px 0", opacity: 0.8 }}>
                     <small>Usado em: {item.estados.join(", ")}</small>
@@ -190,14 +202,16 @@ export default function MapView({
                 {item.audio_url && (
                   <audio controls src={item.audio_url} style={{ width: "100%", marginTop: 6 }} />
                 )}
-                <div className="popup-acoes">
-                  <button type="button" className="btn mini secundario" onClick={() => onEditar(item)}>
-                    Editar
-                  </button>
-                  <button type="button" className="btn mini perigo" onClick={() => onExcluir(item)}>
-                    Excluir
-                  </button>
-                </div>
+                {podeEditar && (
+                  <div className="popup-acoes">
+                    <button type="button" className="btn mini secundario" onClick={() => onEditar(item)}>
+                      Editar
+                    </button>
+                    <button type="button" className="btn mini perigo" onClick={() => onExcluir(item)}>
+                      Excluir
+                    </button>
+                  </div>
+                )}
               </Popup>
             </Marker>
           );
@@ -242,6 +256,14 @@ export default function MapView({
           />
         ))}
       </MapContainer>
+      {bloqueado && (
+        <div className="mapa-bloqueado" role="status">
+          <div>
+            <strong>Mapa bloqueado</strong>
+            <p>Entre com sua conta verificada para ver e explorar as expressões.</p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

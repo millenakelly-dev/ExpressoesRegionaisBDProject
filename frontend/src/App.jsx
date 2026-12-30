@@ -4,11 +4,14 @@ import Logo from "./components/Logo.jsx";
 import FormExpressao from "./components/FormExpressao.jsx";
 import Toast from "./components/Toast.jsx";
 import ModalConfirmar from "./components/ModalConfirmar.jsx";
+import Conta from "./components/Conta.jsx";
+import { useUsuario } from "./useUsuario.js";
 import {
   atualizarExpressao,
   buscarPorArea,
   buscarProximas,
   criarExpressao,
+  enviarImagem,
   excluirExpressao,
 } from "./api.js";
 import { verticesDe } from "./utils/geo.js";
@@ -45,6 +48,20 @@ export default function App() {
   const [excluindo, setExcluindo] = useState(false);
   const [toast, setToast] = useState(null);
 
+  const { usuario, verificado, atualizar } = useUsuario();
+
+  // Sem login verificado, nada é carregado nem mostrado; ao sair, fecha tudo
+  useEffect(() => {
+    if (verificado) return;
+    setForm(null);
+    setRascunho(null);
+    setFoco(null);
+    setAExcluir(null);
+    setSelecionado(null);
+    setItens([]);
+    setCarregando(false);
+  }, [verificado]);
+
   // Geolocalização do navegador
   useEffect(() => {
     if (!navigator.geolocation) {
@@ -69,6 +86,7 @@ export default function App() {
 
   // Carrega os dados conforme o modo
   useEffect(() => {
+    if (!verificado) return;
     if (modo === "area" && !bounds) return;
     if (modo === "proximas" && !userPos) return;
 
@@ -93,7 +111,7 @@ export default function App() {
       clearTimeout(t);
       ctrl.abort();
     };
-  }, [modo, bounds, termoDeb, raio, userPos, recarregar]);
+  }, [modo, bounds, termoDeb, raio, userPos, recarregar, verificado]);
 
   // Some sozinho depois de alguns segundos
   useEffect(() => {
@@ -141,10 +159,11 @@ export default function App() {
     []
   );
 
-  async function salvar(corpo) {
+  async function salvar(corpo, arquivo) {
     const editando = Boolean(form?.item);
     setSalvando(true);
     try {
+      if (arquivo) corpo.imagem_url = (await enviarImagem(arquivo)).url;
       const salvo = editando
         ? await atualizarExpressao(form.item.id, corpo)
         : await criarExpressao(corpo);
@@ -191,6 +210,15 @@ export default function App() {
           </div>
         </header>
 
+        {!form && (
+          <Conta
+            usuario={usuario}
+            verificado={verificado}
+            onAtualizar={atualizar}
+            mostrar={mostrar}
+          />
+        )}
+
         {form ? (
           <FormExpressao
             key={form.item?.id ?? "novo"}
@@ -202,6 +230,12 @@ export default function App() {
             onCancelar={fecharForm}
             salvando={salvando}
           />
+        ) : !verificado ? (
+          <p className="aviso">
+            {usuario
+              ? "Verifique seu e-mail para liberar o mapa e as expressões."
+              : "Entre com sua conta para ver as expressões no mapa e poder pesquisar, cadastrar e editar."}
+          </p>
         ) : (
           <>
             <button type="button" className="btn primario cheio" onClick={abrirNovo}>
@@ -271,6 +305,9 @@ export default function App() {
                     <span className="tag">{ROTULOS[i.categoria] ?? i.categoria}</span>
                   </div>
                   <p>{i.significado}</p>
+                  {i.imagem_url && (
+                    <img className="foto" src={i.imagem_url} alt={i.termo} loading="lazy" />
+                  )}
                   {i.estados?.length > 0 && (
                     <div className="estados">
                       {i.estados.map((uf) => (
@@ -281,7 +318,7 @@ export default function App() {
                   {i.distancia_m != null && (
                     <small>a {(i.distancia_m / 1000).toFixed(2)} km</small>
                   )}
-                  {selecionado?.id === i.id && (
+                  {verificado && selecionado?.id === i.id && (
                     <div className="acoes-card">
                       <button
                         type="button"
@@ -327,6 +364,8 @@ export default function App() {
         onMapClick={aoClicarNoMapa}
         onMoverOrigem={moverOrigem}
         foco={foco}
+        podeEditar={verificado}
+        bloqueado={!verificado}
         onEditar={abrirEdicao}
         onExcluir={setAExcluir}
       />
