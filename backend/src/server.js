@@ -4,6 +4,8 @@ import { ObjectId } from "mongodb";
 import { conectar, expressoes } from "./db.js";
 import { listaEstados, estadoExiste, montarAbrangencia } from "./estados.js";
 import { distanciaM, areaAprox, retangulo } from "./geo.js";
+import { exigirLogin, exigirVerificado } from "./auth.js";
+import { TIPOS, imagemNossa, salvarImagem, apagarImagem } from "./imagens.js";
 
 const app = express();
 app.use(cors({ origin: process.env.CORS_ORIGIN || "*" }));
@@ -38,6 +40,7 @@ function validar(body) {
     return "Cada estado deve ser uma sigla de duas letras.";
   if (normalizarEstados(estados).some((s) => !estadoExiste(s)))
     return "Sigla de estado inexistente.";
+  if (body.imagem_url && !imagemNossa(body.imagem_url)) return "Imagem inválida.";
   return null;
 }
 
@@ -54,6 +57,8 @@ function montarDocumento(b) {
     origem: { type: "Point", coordinates: b.origem.coordinates.map(Number) },
     abrangencia,
     estados,
+    // sem o campo no pedido, a imagem atual é mantida
+    ...(b.imagem_url !== undefined && { imagem_url: b.imagem_url || null }),
     area_m2: areaAprox(abrangencia),
   };
 }
@@ -69,9 +74,10 @@ const falhar = (res, e, mensagem) => {
 // ---------- Estados ----------
 app.get("/estados", (_req, res) => res.json(listaEstados));
 
+// ---------- READ (só com login verificado) ----------
 // ---------- READ: área visível do mapa (bbox) ----------
 // GET /expressoes?bbox=minLng,minLat,maxLng,maxLat&termo=oxente
-app.get("/expressoes", async (req, res) => {
+app.get("/expressoes", exigirLogin, async (req, res) => {
   try {
     const caixa = String(req.query.bbox ?? "").split(",").map(Number);
     if (caixa.length !== 4 || caixa.some(Number.isNaN))
@@ -96,7 +102,7 @@ app.get("/expressoes", async (req, res) => {
 
 // ---------- READ: pontos a uma distância do usuário ($near) ----------
 // GET /expressoes/proximas?lat=-6.77&lng=-37.8&raio=2000   (raio em metros)
-app.get("/expressoes/proximas", async (req, res) => {
+app.get("/expressoes/proximas", exigirLogin, async (req, res) => {
   try {
     const lat = num(req.query.lat);
     const lng = num(req.query.lng);
@@ -121,7 +127,7 @@ app.get("/expressoes/proximas", async (req, res) => {
 });
 
 // ---------- READ: "o que se fala aqui?" ($geoIntersects) ----------
-app.get("/expressoes/no-ponto", async (req, res) => {
+app.get("/expressoes/no-ponto", exigirLogin, async (req, res) => {
   try {
     const lat = num(req.query.lat);
     const lng = num(req.query.lng);
@@ -141,7 +147,7 @@ app.get("/expressoes/no-ponto", async (req, res) => {
 });
 
 // ---------- READ: uma expressão ----------
-app.get("/expressoes/:id", async (req, res) => {
+app.get("/expressoes/:id", exigirLogin, async (req, res) => {
   if (!idValido(req.params.id)) return res.status(400).json({ erro: "ID inválido." });
   try {
     const doc = await expressoes.findOne({ _id: new ObjectId(req.params.id) });
@@ -152,8 +158,31 @@ app.get("/expressoes/:id", async (req, res) => {
   }
 });
 
+// Apaga do Supabase a imagem que nenhuma expressão usa mais
+async function limparImagem(endereco) {
+  if (endereco && !(await expressoes.countDocuments({ imagem_url: endereco })))
+    await apagarImagem(endereco);
+}
+
+// ---------- IMAGEM ----------
+// Corpo: o próprio arquivo (JPG, PNG ou WebP, até 5 MB)
+app.post(
+  "/imagens",
+  exigirVerificado,
+  express.raw({ type: Object.keys(TIPOS), limit: "5mb" }),
+  async (req, res) => {
+    if (!Buffer.isBuffer(req.body) || !req.body.length)
+      return res.status(400).json({ erro: "Envie uma imagem JPG, PNG ou WebP." });
+    try {
+      res.status(201).json({ url: await salvarImagem(req.body, req.headers["content-type"]) });
+    } catch (e) {
+      falhar(res, e, "Erro ao enviar a imagem.");
+    }
+  }
+);
+
 // ---------- CREATE ----------
-app.post("/expressoes", async (req, res) => {
+app.post("/expressoes", exigirVerificado, async (req, res) => {
   const erro = validar(req.body);
   if (erro) return res.status(400).json({ erro });
   try {
@@ -166,17 +195,19 @@ app.post("/expressoes", async (req, res) => {
 });
 
 // ---------- UPDATE ----------
-app.put("/expressoes/:id", async (req, res) => {
+app.put("/expressoes/:id", exigirVerificado, async (req, res) => {
   if (!idValido(req.params.id)) return res.status(400).json({ erro: "ID inválido." });
   const erro = validar(req.body);
   if (erro) return res.status(400).json({ erro });
   try {
+    const antes = await expressoes.findOne({ _id: new ObjectId(req.params.id) });
     const doc = await expressoes.findOneAndUpdate(
       { _id: new ObjectId(req.params.id) },
       { $set: montarDocumento(req.body) },
       { returnDocument: "after" }
     );
     if (!doc) return res.status(404).json({ erro: "Não encontrada." });
+    if (antes?.imagem_url !== doc.imagem_url) await limparImagem(antes?.imagem_url);
     res.json(paraApi(doc));
   } catch (e) {
     falhar(res, e, "Erro ao atualizar.");
@@ -184,15 +215,22 @@ app.put("/expressoes/:id", async (req, res) => {
 });
 
 // ---------- DELETE ----------
-app.delete("/expressoes/:id", async (req, res) => {
+app.delete("/expressoes/:id", exigirVerificado, async (req, res) => {
   if (!idValido(req.params.id)) return res.status(400).json({ erro: "ID inválido." });
   try {
-    const { deletedCount } = await expressoes.deleteOne({ _id: new ObjectId(req.params.id) });
-    if (!deletedCount) return res.status(404).json({ erro: "Não encontrada." });
+    const doc = await expressoes.findOneAndDelete({ _id: new ObjectId(req.params.id) });
+    if (!doc) return res.status(404).json({ erro: "Não encontrada." });
+    await limparImagem(doc.imagem_url);
     res.status(204).end();
   } catch (e) {
     falhar(res, e, "Erro ao excluir.");
   }
+});
+
+app.use((e, _req, res, next) => {
+  if (e.type === "entity.too.large")
+    return res.status(413).json({ erro: "A imagem deve ter no máximo 5 MB." });
+  next(e);
 });
 
 app.get("/", (_req, res) => res.json({ status: "ok", api: "falas-backend" }));

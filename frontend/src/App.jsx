@@ -11,6 +11,7 @@ import {
   buscarPorArea,
   buscarProximas,
   criarExpressao,
+  enviarImagem,
   excluirExpressao,
 } from "./api.js";
 import { verticesDe } from "./utils/geo.js";
@@ -49,13 +50,16 @@ export default function App() {
 
   const { usuario, verificado, atualizar } = useUsuario();
 
-  // Se a pessoa sair da conta, fecha o que estiver aberto para edição
+  // Sem login verificado, nada é carregado nem mostrado; ao sair, fecha tudo
   useEffect(() => {
     if (verificado) return;
     setForm(null);
     setRascunho(null);
     setFoco(null);
     setAExcluir(null);
+    setSelecionado(null);
+    setItens([]);
+    setCarregando(false);
   }, [verificado]);
 
   // Geolocalização do navegador
@@ -82,6 +86,7 @@ export default function App() {
 
   // Carrega os dados conforme o modo
   useEffect(() => {
+    if (!verificado) return;
     if (modo === "area" && !bounds) return;
     if (modo === "proximas" && !userPos) return;
 
@@ -106,7 +111,7 @@ export default function App() {
       clearTimeout(t);
       ctrl.abort();
     };
-  }, [modo, bounds, termoDeb, raio, userPos, recarregar]);
+  }, [modo, bounds, termoDeb, raio, userPos, recarregar, verificado]);
 
   // Some sozinho depois de alguns segundos
   useEffect(() => {
@@ -154,10 +159,11 @@ export default function App() {
     []
   );
 
-  async function salvar(corpo) {
+  async function salvar(corpo, arquivo) {
     const editando = Boolean(form?.item);
     setSalvando(true);
     try {
+      if (arquivo) corpo.imagem_url = (await enviarImagem(arquivo)).url;
       const salvo = editando
         ? await atualizarExpressao(form.item.id, corpo)
         : await criarExpressao(corpo);
@@ -224,13 +230,17 @@ export default function App() {
             onCancelar={fecharForm}
             salvando={salvando}
           />
+        ) : !verificado ? (
+          <p className="aviso">
+            {usuario
+              ? "Verifique seu e-mail para liberar o mapa e as expressões."
+              : "Entre com sua conta para ver as expressões no mapa e poder pesquisar, cadastrar e editar."}
+          </p>
         ) : (
           <>
-            {verificado && (
-              <button type="button" className="btn primario cheio" onClick={abrirNovo}>
-                + Nova expressão
-              </button>
-            )}
+            <button type="button" className="btn primario cheio" onClick={abrirNovo}>
+              + Nova expressão
+            </button>
 
             <div className="abas">
               <button
@@ -295,6 +305,9 @@ export default function App() {
                     <span className="tag">{ROTULOS[i.categoria] ?? i.categoria}</span>
                   </div>
                   <p>{i.significado}</p>
+                  {i.imagem_url && (
+                    <img className="foto" src={i.imagem_url} alt={i.termo} loading="lazy" />
+                  )}
                   {i.estados?.length > 0 && (
                     <div className="estados">
                       {i.estados.map((uf) => (
@@ -352,6 +365,7 @@ export default function App() {
         onMoverOrigem={moverOrigem}
         foco={foco}
         podeEditar={verificado}
+        bloqueado={!verificado}
         onEditar={abrirEdicao}
         onExcluir={setAExcluir}
       />

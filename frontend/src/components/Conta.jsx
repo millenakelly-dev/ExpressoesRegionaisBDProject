@@ -163,7 +163,7 @@ export default function Conta({ usuario, verificado, onAtualizar, mostrar }) {
       <span className="conta-email">{usuario.email}</span>
       {!verificado && (
         <>
-          <p className="aviso">Verifique seu e-mail para criar, editar ou excluir.</p>
+          <p className="aviso">Verifique seu e-mail para ver, criar, editar ou excluir expressões.</p>
           <div className="conta-links">
             <button
               type="button"
