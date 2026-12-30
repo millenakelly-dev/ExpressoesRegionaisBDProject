@@ -167,3 +167,10 @@ textarea.entrada { resize: vertical; min-height: 70px; }
 
 /* Cursor de mira enquanto marca pontos no mapa */
 .mirando .leaflet-container, .mirando .leaflet-grab, .mirando .leaflet-interactive { cursor: crosshair !important; }
+
+/* ---------- Conta ---------- */
+.conta { display: flex; flex-direction: column; gap: 6px; font-size: .82rem; color: var(--suave); }
+.conta-email { overflow-wrap: anywhere; }
+.conta-links { display: flex; flex-wrap: wrap; gap: 10px; }
+.conta-form { display: flex; flex-direction: column; gap: 12px; }
+.conta-form h2 { margin: 0; }
