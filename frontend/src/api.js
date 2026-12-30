@@ -1,10 +1,18 @@
+import { auth } from "./firebase.js";
+
 const BASE = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
 async function requisitar(metodo, caminho, { params, corpo, signal } = {}) {
   const query = params ? `?${new URLSearchParams(params)}` : "";
+  const headers = {};
+  if (corpo) headers["Content-Type"] = "application/json";
+  // Só as rotas que alteram dados precisam do token
+  if (metodo !== "GET" && auth?.currentUser)
+    headers.Authorization = `Bearer ${await auth.currentUser.getIdToken()}`;
+
   const res = await fetch(`${BASE}${caminho}${query}`, {
     method: metodo,
-    headers: corpo ? { "Content-Type": "application/json" } : undefined,
+    headers,
     body: corpo ? JSON.stringify(corpo) : undefined,
     signal,
   });

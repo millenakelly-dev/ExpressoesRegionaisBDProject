@@ -4,6 +4,8 @@ import Logo from "./components/Logo.jsx";
 import FormExpressao from "./components/FormExpressao.jsx";
 import Toast from "./components/Toast.jsx";
 import ModalConfirmar from "./components/ModalConfirmar.jsx";
+import Conta from "./components/Conta.jsx";
+import { useUsuario } from "./useUsuario.js";
 import {
   atualizarExpressao,
   buscarPorArea,
@@ -44,6 +46,17 @@ export default function App() {
   const [aExcluir, setAExcluir] = useState(null);
   const [excluindo, setExcluindo] = useState(false);
   const [toast, setToast] = useState(null);
+
+  const { usuario, verificado, atualizar } = useUsuario();
+
+  // Se a pessoa sair da conta, fecha o que estiver aberto para edição
+  useEffect(() => {
+    if (verificado) return;
+    setForm(null);
+    setRascunho(null);
+    setFoco(null);
+    setAExcluir(null);
+  }, [verificado]);
 
   // Geolocalização do navegador
   useEffect(() => {
@@ -191,6 +204,15 @@ export default function App() {
           </div>
         </header>
 
+        {!form && (
+          <Conta
+            usuario={usuario}
+            verificado={verificado}
+            onAtualizar={atualizar}
+            mostrar={mostrar}
+          />
+        )}
+
         {form ? (
           <FormExpressao
             key={form.item?.id ?? "novo"}
@@ -204,9 +226,11 @@ export default function App() {
           />
         ) : (
           <>
-            <button type="button" className="btn primario cheio" onClick={abrirNovo}>
-              + Nova expressão
-            </button>
+            {verificado && (
+              <button type="button" className="btn primario cheio" onClick={abrirNovo}>
+                + Nova expressão
+              </button>
+            )}
 
             <div className="abas">
               <button
@@ -281,7 +305,7 @@ export default function App() {
                   {i.distancia_m != null && (
                     <small>a {(i.distancia_m / 1000).toFixed(2)} km</small>
                   )}
-                  {selecionado?.id === i.id && (
+                  {verificado && selecionado?.id === i.id && (
                     <div className="acoes-card">
                       <button
                         type="button"
@@ -327,6 +351,7 @@ export default function App() {
         onMapClick={aoClicarNoMapa}
         onMoverOrigem={moverOrigem}
         foco={foco}
+        podeEditar={verificado}
         onEditar={abrirEdicao}
         onExcluir={setAExcluir}
       />

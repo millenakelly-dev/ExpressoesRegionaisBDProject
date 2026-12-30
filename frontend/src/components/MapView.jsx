@@ -115,6 +115,7 @@ export default function MapView({
   onMapClick,
   onMoverOrigem,
   foco,
+  podeEditar,
   onEditar,
   onExcluir,
 }) {
@@ -190,14 +191,16 @@ export default function MapView({
                 {item.audio_url && (
                   <audio controls src={item.audio_url} style={{ width: "100%", marginTop: 6 }} />
                 )}
-                <div className="popup-acoes">
-                  <button type="button" className="btn mini secundario" onClick={() => onEditar(item)}>
-                    Editar
-                  </button>
-                  <button type="button" className="btn mini perigo" onClick={() => onExcluir(item)}>
-                    Excluir
-                  </button>
-                </div>
+                {podeEditar && (
+                  <div className="popup-acoes">
+                    <button type="button" className="btn mini secundario" onClick={() => onEditar(item)}>
+                      Editar
+                    </button>
+                    <button type="button" className="btn mini perigo" onClick={() => onExcluir(item)}>
+                      Excluir
+                    </button>
+                  </div>
+                )}
               </Popup>
             </Marker>
           );
